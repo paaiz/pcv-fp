@@ -1,4 +1,6 @@
 import platform
+import time
+from collections import deque
 from pathlib import Path
 import cv2
 import numpy as np
@@ -283,3 +285,51 @@ def create_camera_from_args(args) -> StereoCamera:
         swap_lr=args.swap,
         fps=config.DEFAULT_FPS,
     )
+
+
+class FPSCounter:
+    def __init__(self, window: int = 20):
+        self._times = deque(maxlen=window)
+        self.fps = 0.0
+
+    def tick(self) -> float:
+        now = time.perf_counter()
+        self._times.append(now)
+        if len(self._times) >= 2:
+            dt = self._times[-1] - self._times[0]
+            if dt > 0:
+                self.fps = (len(self._times) - 1) / dt
+        return self.fps
+
+
+def draw_fps(frame: np.ndarray, fps: float, position: str = "top_right") -> np.ndarray:
+    label = f"FPS: {fps:5.1f}"
+    font = cv2.FONT_HERSHEY_SIMPLEX
+    scale = 0.6
+    thickness = 2
+    (tw, th), _ = cv2.getTextSize(label, font, scale, thickness)
+    h, w = frame.shape[:2]
+    pad = 8
+    if position == "top_right":
+        x1 = max(0, w - tw - pad * 2 - 6)
+        y1 = 6
+    elif position == "bottom_right":
+        x1 = max(0, w - tw - pad * 2 - 6)
+        y1 = max(0, h - th - pad * 2 - 6)
+    else:
+        x1 = 6
+        y1 = 6
+    x2 = min(w - 1, x1 + tw + pad * 2)
+    y2 = min(h - 1, y1 + th + pad * 2)
+    cv2.rectangle(frame, (x1, y1), (x2, y2), (20, 20, 20), -1)
+    cv2.putText(
+        frame,
+        label,
+        (x1 + pad, y2 - pad),
+        font,
+        scale,
+        (0, 255, 0),
+        thickness,
+        cv2.LINE_AA,
+    )
+    return frame

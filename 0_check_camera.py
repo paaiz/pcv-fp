@@ -3,7 +3,12 @@ import platform
 import cv2
 import numpy as np
 
-from utils.stereo_camera import add_camera_args, create_camera_from_args
+from utils.stereo_camera import (
+    FPSCounter,
+    add_camera_args,
+    create_camera_from_args,
+    draw_fps,
+)
 
 
 def probe_cameras(max_index: int = 6):
@@ -76,6 +81,7 @@ def live_preview(args):
     print("  [S] : Uji tukar Kiri <-> Kanan (swap)")
     print("  [Q] atau [ESC] : Keluar\n")
 
+    fps_counter = FPSCounter()
     with create_camera_from_args(args) as cam:
         while True:
             ret, left, right = cam.read()
@@ -83,6 +89,7 @@ def live_preview(args):
                 print("Gagal membaca frame dari stereo camera.")
                 break
 
+            fps = fps_counter.tick()
             disp_l = left.copy()
             disp_r = right.copy()
             h, w = disp_l.shape[:2]
@@ -107,6 +114,7 @@ def live_preview(args):
             )
 
             combined = np.hstack([disp_l, disp_r])
+            draw_fps(combined, fps, position="top_right")
             cv2.imshow("Stereo Camera Check - [S] Swap | [Q] Quit", combined)
 
             key = cv2.waitKey(1) & 0xFF

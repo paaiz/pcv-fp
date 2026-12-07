@@ -7,7 +7,7 @@ import cv2
 import numpy as np
 
 import config
-from utils.stereo_camera import StereoVideoReader
+from utils.stereo_camera import FPSCounter, StereoVideoReader, draw_fps
 from utils.stereo_math import (
     StereoDepthEstimator,
     StereoRectifier,
@@ -137,6 +137,7 @@ def select_start_frame_interactive(
     paused = False
     current_idx = 0
     last_rect_l = None
+    fps_counter = FPSCounter()
 
     while True:
         if not paused:
@@ -147,6 +148,7 @@ def select_start_frame_interactive(
                 continue
             last_rect_l, _ = rectifier.rectify(raw_l, raw_r)
             current_idx += 1
+            fps_counter.tick()
 
         if last_rect_l is not None:
             vis = last_rect_l.copy()
@@ -172,6 +174,7 @@ def select_start_frame_interactive(
                 1,
                 cv2.LINE_AA,
             )
+            draw_fps(vis, fps_counter.fps, position="bottom_right")
             cv2.imshow(win, vis)
 
         key = cv2.waitKey(30 if not paused else 50) & 0xFF
@@ -594,6 +597,7 @@ def run_measurement(args):
         processed = 0
         best_snapshot = None
         snapshot_target = max(1, min(15, (reader.frame_count - start_frame) // 2))
+        fps_counter = FPSCounter()
 
         while True:
             ret, raw_l, raw_r = reader.read()
@@ -602,6 +606,7 @@ def run_measurement(args):
             if args.max_frames > 0 and processed >= args.max_frames:
                 break
 
+            fps = fps_counter.tick()
             frame_num = start_frame + processed
             rect_l, rect_r = rectifier.rectify(raw_l, raw_r)
             gray_l = cv2.cvtColor(rect_l, cv2.COLOR_BGR2GRAY)
@@ -703,6 +708,7 @@ def run_measurement(args):
                 cur_len_pts,
                 smooth_metrics,
             )
+            draw_fps(panel, fps, position="bottom_right")
             writer.write(panel)
 
             if processed == snapshot_target or best_snapshot is None:

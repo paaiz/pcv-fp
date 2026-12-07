@@ -5,7 +5,12 @@ import cv2
 import numpy as np
 
 import config
-from utils.stereo_camera import add_camera_args, create_camera_from_args
+from utils.stereo_camera import (
+    FPSCounter,
+    add_camera_args,
+    create_camera_from_args,
+    draw_fps,
+)
 
 
 def get_next_index(left_dir: Path) -> int:
@@ -92,12 +97,15 @@ def main():
     print("  Kontrol: [SPACE] Capture | [A] Auto-Capture | [R] Undo | [Q] Keluar")
     print("=" * 68)
 
+    fps_counter = FPSCounter()
     with create_camera_from_args(args) as cam:
         while True:
             ret, left, right = cam.read()
             if not ret:
                 print("Gagal membaca frame dari stereo camera.")
                 break
+
+            fps = fps_counter.tick()
 
             gray_l = cv2.cvtColor(left, cv2.COLOR_BGR2GRAY)
             gray_r = cv2.cvtColor(right, cv2.COLOR_BGR2GRAY)
@@ -157,6 +165,7 @@ def main():
             if now < flash_until:
                 cv2.rectangle(combined, (0, 0), (w_total - 1, h - 1), (0, 255, 0), 8)
 
+            draw_fps(combined, fps, position="top_right")
             cv2.imshow("1. Capture Kalibrasi Stereo Chessboard", combined)
 
             key = cv2.waitKey(1) & 0xFF

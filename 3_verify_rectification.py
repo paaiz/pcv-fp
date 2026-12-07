@@ -5,9 +5,11 @@ import numpy as np
 
 import config
 from utils.stereo_camera import (
+    FPSCounter,
     StereoVideoReader,
     add_camera_args,
     create_camera_from_args,
+    draw_fps,
 )
 from utils.stereo_math import (
     StereoRectifier,
@@ -149,12 +151,14 @@ def verify_on_video(calib: dict, rectifier: StereoRectifier, args):
         frame_idx = 0
         saved_comp = False
         dy_list = []
+        fps_counter = FPSCounter()
 
         while True:
             ret, raw_l, raw_r = reader.read()
             if not ret:
                 break
 
+            fps = fps_counter.tick()
             rect_l, rect_r = rectifier.rectify(raw_l, raw_r)
             epi = draw_epipolar_lines(rect_l, rect_r, num_lines=16)
             writer.write(epi)
@@ -170,7 +174,8 @@ def verify_on_video(calib: dict, rectifier: StereoRectifier, args):
                 saved_comp = True
 
             if not args.no_gui:
-                cv2.imshow("Rectification Video - [Q] Keluar", epi)
+                epi_show = draw_fps(epi.copy(), fps, position="top_right")
+                cv2.imshow("Rectification Video - [Q] Keluar", epi_show)
                 if cv2.waitKey(1) & 0xFF in (ord("q"), ord("Q"), 27):
                     break
 
@@ -195,13 +200,16 @@ def verify_live(calib: dict, rectifier: StereoRectifier, args):
     print("Live Rectification Preview: [S] Simpan bukti perbandingan | [Q] Keluar")
     config.OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
 
+    fps_counter = FPSCounter()
     with create_camera_from_args(args) as cam:
         while True:
             ret, raw_l, raw_r = cam.read()
             if not ret:
                 break
+            fps = fps_counter.tick()
             rect_l, rect_r = rectifier.rectify(raw_l, raw_r)
             epi = draw_epipolar_lines(rect_l, rect_r, num_lines=16)
+            draw_fps(epi, fps, position="top_right")
             cv2.imshow("Live Rectified Stereo - [S] Save | [Q] Quit", epi)
 
             key = cv2.waitKey(1) & 0xFF

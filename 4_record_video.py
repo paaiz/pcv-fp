@@ -5,7 +5,12 @@ import cv2
 import numpy as np
 
 import config
-from utils.stereo_camera import add_camera_args, create_camera_from_args
+from utils.stereo_camera import (
+    FPSCounter,
+    add_camera_args,
+    create_camera_from_args,
+    draw_fps,
+)
 
 
 def main():
@@ -69,12 +74,15 @@ def main():
     writer_l = None
     writer_r = None
 
+    fps_counter = FPSCounter()
     with create_camera_from_args(args) as cam:
         while True:
             ret, left, right = cam.read()
             if not ret:
                 print("Gagal membaca frame dari stereo camera.")
                 break
+
+            fps = fps_counter.tick()
 
             combined_raw = np.hstack([left, right])
             h, w_total = combined_raw.shape[:2]
@@ -155,6 +163,7 @@ def main():
 
 
             cv2.line(vis, (w_single, 0), (w_single, h), (255, 255, 255), 1)
+            draw_fps(vis, fps, position="top_right")
             cv2.imshow("4. Rekam Video Stereo Camera", vis)
 
             key = cv2.waitKey(1) & 0xFF
