@@ -7,7 +7,7 @@ import cv2
 import numpy as np
 
 import config
-from utils.stereo_camera import FPSCounter, StereoVideoReader, draw_fps
+from utils.stereo_camera import FPSCounter, StereoVideoReader, draw_fps, show_window
 from utils.stereo_math import (
     StereoDepthEstimator,
     StereoRectifier,
@@ -175,7 +175,7 @@ def select_start_frame_interactive(
                 cv2.LINE_AA,
             )
             draw_fps(vis, fps_counter.fps, position="bottom_right")
-            cv2.imshow(win, vis)
+            show_window(win, vis)
 
         key = cv2.waitKey(30 if not paused else 50) & 0xFF
         if key == ord(" "):
@@ -222,7 +222,8 @@ def select_two_points_interactive(frame: np.ndarray, title: str):
         if event == cv2.EVENT_LBUTTONDOWN and len(pts) < 2:
             pts.append((float(x), float(y)))
 
-    cv2.namedWindow(title)
+    cv2.namedWindow(title, cv2.WINDOW_NORMAL)
+    cv2.resizeWindow(title, min(1280, frame.shape[1]), min(720, frame.shape[0]))
     cv2.setMouseCallback(title, on_mouse)
 
     while True:
@@ -524,24 +525,30 @@ def run_measurement(args):
         elif not args.no_gui:
             if not args.auto_subject:
                 print("\n[Langkah 1/3] Pilih ROI SUBJEK (Orang: kepala hingga kaki), lalu tekan ENTER.")
+                w_subj = "1/3 Pilih ROI SUBJEK (Orang: Kepala - Kaki) lalu ENTER"
+                cv2.namedWindow(w_subj, cv2.WINDOW_NORMAL)
+                cv2.resizeWindow(w_subj, min(1280, rect_l0.shape[1]), min(720, rect_l0.shape[0]))
                 r_subj = cv2.selectROI(
-                    "1/3 Pilih ROI SUBJEK (Orang: Kepala - Kaki) lalu ENTER",
+                    w_subj,
                     rect_l0,
                     fromCenter=False,
                     showCrosshair=True,
                 )
-                cv2.destroyWindow("1/3 Pilih ROI SUBJEK (Orang: Kepala - Kaki) lalu ENTER")
+                cv2.destroyWindow(w_subj)
                 if r_subj[2] > 0 and r_subj[3] > 0:
                     subj_bbox = tuple(int(v) for v in r_subj)
 
             print("[Langkah 2/3] Pilih ROI OBJEK yang dipegang (Lebar & Tinggi), lalu tekan ENTER.")
+            w_obj = "2/3 Pilih ROI OBJEK (Lebar & Tinggi) lalu ENTER"
+            cv2.namedWindow(w_obj, cv2.WINDOW_NORMAL)
+            cv2.resizeWindow(w_obj, min(1280, rect_l0.shape[1]), min(720, rect_l0.shape[0]))
             r_obj = cv2.selectROI(
-                "2/3 Pilih ROI OBJEK (Lebar & Tinggi) lalu ENTER",
+                w_obj,
                 rect_l0,
                 fromCenter=False,
                 showCrosshair=True,
             )
-            cv2.destroyWindow("2/3 Pilih ROI OBJEK (Lebar & Tinggi) lalu ENTER")
+            cv2.destroyWindow(w_obj)
             if r_obj[2] > 0 and r_obj[3] > 0:
                 obj_bbox = tuple(int(v) for v in r_obj)
 
@@ -715,7 +722,7 @@ def run_measurement(args):
                 best_snapshot = panel.copy()
 
             if not args.no_gui:
-                cv2.imshow("5. Pengukuran Subjek & Objek (Stereo Video) - [Q] Stop", panel)
+                show_window("5. Pengukuran Subjek & Objek (Stereo Video) - [Q] Stop", panel)
                 if cv2.waitKey(1) & 0xFF in (ord("q"), ord("Q"), 27):
                     break
 

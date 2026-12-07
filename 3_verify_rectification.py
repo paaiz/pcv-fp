@@ -10,6 +10,7 @@ from utils.stereo_camera import (
     add_camera_args,
     create_camera_from_args,
     draw_fps,
+    show_window,
 )
 from utils.stereo_math import (
     StereoRectifier,
@@ -175,7 +176,7 @@ def verify_on_video(calib: dict, rectifier: StereoRectifier, args):
 
             if not args.no_gui:
                 epi_show = draw_fps(epi.copy(), fps, position="top_right")
-                cv2.imshow("Rectification Video - [Q] Keluar", epi_show)
+                show_window("Rectification Video - [Q] Keluar", epi_show)
                 if cv2.waitKey(1) & 0xFF in (ord("q"), ord("Q"), 27):
                     break
 
@@ -210,7 +211,7 @@ def verify_live(calib: dict, rectifier: StereoRectifier, args):
             rect_l, rect_r = rectifier.rectify(raw_l, raw_r)
             epi = draw_epipolar_lines(rect_l, rect_r, num_lines=16)
             draw_fps(epi, fps, position="top_right")
-            cv2.imshow("Live Rectified Stereo - [S] Save | [Q] Quit", epi)
+            show_window("Live Rectified Stereo - [S] Save | [Q] Quit", epi)
 
             key = cv2.waitKey(1) & 0xFF
             if key in (ord("q"), ord("Q"), 27):

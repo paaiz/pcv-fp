@@ -10,6 +10,7 @@ from utils.stereo_camera import (
     add_camera_args,
     create_camera_from_args,
     draw_fps,
+    show_window,
 )
 
 
@@ -164,7 +165,7 @@ def main():
 
             cv2.line(vis, (w_single, 0), (w_single, h), (255, 255, 255), 1)
             draw_fps(vis, fps, position="top_right")
-            cv2.imshow("4. Rekam Video Stereo Camera", vis)
+            show_window("4. Rekam Video Stereo Camera", vis)
 
             key = cv2.waitKey(1) & 0xFF
             if key in (ord("q"), ord("Q"), 27):

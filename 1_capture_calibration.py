@@ -10,6 +10,7 @@ from utils.stereo_camera import (
     add_camera_args,
     create_camera_from_args,
     draw_fps,
+    show_window,
 )
 
 
@@ -166,7 +167,7 @@ def main():
                 cv2.rectangle(combined, (0, 0), (w_total - 1, h - 1), (0, 255, 0), 8)
 
             draw_fps(combined, fps, position="top_right")
-            cv2.imshow("1. Capture Kalibrasi Stereo Chessboard", combined)
+            show_window("1. Capture Kalibrasi Stereo Chessboard", combined)
 
             key = cv2.waitKey(1) & 0xFF
             if key in (ord("q"), ord("Q"), 27):

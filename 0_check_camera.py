@@ -8,6 +8,7 @@ from utils.stereo_camera import (
     add_camera_args,
     create_camera_from_args,
     draw_fps,
+    show_window,
 )
 
 
@@ -34,7 +35,9 @@ def probe_cameras(max_index: int = 6):
 
 
         sbs_supported = []
-        for test_w, test_h in [(1280, 480), (2560, 720), (1280, 720), (640, 480)]:
+        mjpg = cv2.VideoWriter_fourcc(*"MJPG")
+        for test_w, test_h in [(1920, 1080), (1280, 720), (1280, 480), (2560, 720), (640, 480)]:
+            cap.set(cv2.CAP_PROP_FOURCC, mjpg)
             cap.set(cv2.CAP_PROP_FRAME_WIDTH, test_w)
             cap.set(cv2.CAP_PROP_FRAME_HEIGHT, test_h)
             ok, test_frame = cap.read()
@@ -115,7 +118,7 @@ def live_preview(args):
 
             combined = np.hstack([disp_l, disp_r])
             draw_fps(combined, fps, position="top_right")
-            cv2.imshow("Stereo Camera Check - [S] Swap | [Q] Quit", combined)
+            show_window("Stereo Camera Check - [S] Swap | [Q] Quit", combined)
 
             key = cv2.waitKey(1) & 0xFF
             if key in (ord("q"), ord("Q"), 27):

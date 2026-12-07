@@ -61,7 +61,9 @@ class StereoCamera:
             if not (self.cap_left.isOpened() and self.cap_right.isOpened()):
                 self.release()
                 return False
+            mjpg = cv2.VideoWriter_fourcc(*"MJPG")
             for cap in (self.cap_left, self.cap_right):
+                cap.set(cv2.CAP_PROP_FOURCC, mjpg)
                 cap.set(cv2.CAP_PROP_FRAME_WIDTH, self.width)
                 cap.set(cv2.CAP_PROP_FRAME_HEIGHT, self.height)
                 cap.set(cv2.CAP_PROP_FPS, self.fps)
@@ -96,8 +98,10 @@ class StereoCamera:
             if not (ret_l and ret_r) or left is None or right is None:
                 return False, None, None
 
-            if left.shape != right.shape:
-                right = cv2.resize(right, (left.shape[1], left.shape[0]))
+            if (left.shape[1], left.shape[0]) != (self.width, self.height):
+                left = cv2.resize(left, (self.width, self.height))
+            if (right.shape[1], right.shape[0]) != (self.width, self.height):
+                right = cv2.resize(right, (self.width, self.height))
 
         if self.swap_lr:
             left, right = right, left
@@ -181,8 +185,10 @@ class StereoVideoReader:
             ret_r, right = self.cap_right.read()
             if not (ret_l and ret_r) or left is None or right is None:
                 return False, None, None
-            if left.shape != right.shape:
-                right = cv2.resize(right, (left.shape[1], left.shape[0]))
+            if (left.shape[1], left.shape[0]) != (self.width, self.height):
+                left = cv2.resize(left, (self.width, self.height))
+            if (right.shape[1], right.shape[0]) != (self.width, self.height):
+                right = cv2.resize(right, (self.width, self.height))
         else:
             ret, frame = self.cap_left.read()
             if not ret or frame is None:
@@ -333,3 +339,16 @@ def draw_fps(frame: np.ndarray, fps: float, position: str = "top_right") -> np.n
         cv2.LINE_AA,
     )
     return frame
+
+
+_INIT_WINDOWS = set()
+
+
+def show_window(win_name: str, frame: np.ndarray, max_w: int = 1280, max_h: int = 720):
+    h, w = frame.shape[:2]
+    if win_name not in _INIT_WINDOWS:
+        cv2.namedWindow(win_name, cv2.WINDOW_NORMAL)
+        scale = min(1.0, max_w / max(1, w), max_h / max(1, h))
+        cv2.resizeWindow(win_name, max(320, int(w * scale)), max(200, int(h * scale)))
+        _INIT_WINDOWS.add(win_name)
+    cv2.imshow(win_name, frame)

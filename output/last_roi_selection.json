@@ -1,0 +1,16 @@
+{
+  "start_frame": 59,
+  "subject_bbox": [
+    189,
+    161,
+    66,
+    287
+  ],
+  "object_bbox": [
+    195,
+    216,
+    40,
+    52
+  ],
+  "object_length_pts": null
+}

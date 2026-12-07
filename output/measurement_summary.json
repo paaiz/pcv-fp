@@ -1,0 +1,57 @@
+{
+  "video": "C:\\Users\\pais\\Documents\\Programming\\Project IoT\\pcv-fp\\data\\videos\\stereo_recording.mp4",
+  "calibration": "C:\\Users\\pais\\Documents\\Programming\\Project IoT\\pcv-fp\\calibration\\stereo_calibration.yaml",
+  "frames_processed": 302,
+  "focal_length_px": 493.734,
+  "baseline_cm": 10.356,
+  "measurements": {
+    "subject_depth_cm": {
+      "count": 302,
+      "median_cm": 299.67,
+      "mean_cm": 304.58,
+      "std_cm": 20.03,
+      "min_cm": 279.21,
+      "max_cm": 352.63
+    },
+    "subject_height_cm": {
+      "count": 302,
+      "median_cm": 174.19,
+      "mean_cm": 177.05,
+      "std_cm": 11.64,
+      "min_cm": 162.3,
+      "max_cm": 204.98
+    },
+    "object_depth_cm": {
+      "count": 302,
+      "median_cm": 252.5,
+      "mean_cm": 264.94,
+      "std_cm": 32.95,
+      "min_cm": 220.51,
+      "max_cm": 348.13
+    },
+    "object_width_cm": {
+      "count": 302,
+      "median_cm": 20.46,
+      "mean_cm": 21.46,
+      "std_cm": 2.67,
+      "min_cm": 17.86,
+      "max_cm": 28.2
+    },
+    "object_height_cm": {
+      "count": 302,
+      "median_cm": 26.59,
+      "mean_cm": 27.9,
+      "std_cm": 3.47,
+      "min_cm": 23.22,
+      "max_cm": 36.66
+    },
+    "object_length_cm": {
+      "count": 0,
+      "median_cm": null,
+      "mean_cm": null,
+      "std_cm": null,
+      "min_cm": null,
+      "max_cm": null
+    }
+  }
+}
