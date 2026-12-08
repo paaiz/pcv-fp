@@ -208,6 +208,7 @@ Ukuran piksel pada frame rectified dikonversi menjadi ukuran sebenarnya dalam se
 ![Snapshot Pengukuran Video](output/measurement_snapshot.png)
 
 **Video Rekaman:**
+- [Link Drive Video Hasil Pengukuran & Disparity Map](https://drive.google.com/file/d/1alm4m8j5headR1RvlarBPq-aRZwfkjHW/view?usp=sharing)
 - [Video Hasil Pengukuran & Disparity Map (`output/measured_video.mp4`)](output/measured_video.mp4)
 - [Video Rekaman Stereo Mentah (`data/videos/stereo_recording.mp4`)](data/videos/stereo_recording.mp4)
 
